@@ -1,0 +1,5 @@
+pkg/
+.bundle/
+vendor/
+.DS_Store
+*.tar.gz

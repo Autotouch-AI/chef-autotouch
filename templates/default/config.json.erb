@@ -1,0 +1,6 @@
+<%-
+require 'json'
+payload = { 'base_url' => @api_base_url }
+payload['api_key'] = @api_key unless @api_key.nil? || @api_key.empty?
+-%>
+<%= JSON.pretty_generate(payload) %>

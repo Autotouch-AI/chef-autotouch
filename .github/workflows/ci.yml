@@ -1,0 +1,46 @@
+name: Chef Cookbook CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  lint-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2'
+
+      - name: Ruby syntax check
+        run: |
+          ruby -c metadata.rb
+          ruby -c attributes/default.rb
+          ruby -c recipes/default.rb
+
+      - name: Validate ERB template rendering
+        run: |
+          ruby -rerb -rjson -e '
+            @api_base_url = "https://app.autotouch.ai/api"
+            @api_key = "at_test_key"
+            out = ERB.new(File.read("templates/default/config.json.erb"), trim_mode: "-").result(binding)
+            parsed = JSON.parse(out)
+            raise "bad base_url" unless parsed["base_url"] == @api_base_url
+            raise "bad api_key" unless parsed["api_key"] == @api_key
+            puts "ERB template valid: #{out}"
+          '
+
+      - name: Install and run Cookstyle
+        run: |
+          gem install --no-document cookstyle
+          cookstyle --display-cop-names
+
+      - name: Package cookbook tarball
+        run: |
+          mkdir -p pkg/autotouch
+          cp -R metadata.rb README.md CHANGELOG.md LICENSE chefignore attributes recipes templates pkg/autotouch/
+          tar -czf pkg/autotouch-0.1.0.tar.gz -C pkg autotouch
+          tar -tzf pkg/autotouch-0.1.0.tar.gz

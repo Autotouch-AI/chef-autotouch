@@ -1,0 +1,16 @@
+name 'autotouch'
+maintainer 'Autotouch AI'
+maintainer_email 'nic@autotouch.ai'
+license 'MIT'
+description 'Installs and configures the Autotouch AI CLI'
+version '0.1.0'
+chef_version '>= 16.0'
+
+issues_url 'https://github.com/Autotouch-AI/chef-autotouch/issues'
+source_url 'https://github.com/Autotouch-AI/chef-autotouch'
+
+supports 'ubuntu', '>= 20.04'
+supports 'debian', '>= 11.0'
+supports 'redhat', '>= 8.0'
+supports 'rocky', '>= 8.0'
+supports 'mac_os_x'
